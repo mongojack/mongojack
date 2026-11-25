@@ -4,28 +4,35 @@ Releasing
 
 This section is relevant only for project maintainers.
 
-NOTE: [do not release from any location which load balances outgoing HTTP requests between internet connections](https://issues.sonatype.org/browse/OSSRH-6262)
-
-Make sure you have a server setup in the file `~/.m2/settings.xml` like:
+Releases are published through the [Central Publisher Portal](https://central.sonatype.com). Make sure you have a server
+setup in the file `~/.m2/settings.xml` like:
 
     <settings>
       <servers>
         <server>
-          <id>ossrh</id>
-          <username>[your sonatype username]</username>
-          <password>[your sonatype password]</password>
+          <id>central</id>
+          <username>[your portal token username]</username>
+          <password>[your portal token password]</password>
         </server>
       </servers>
     </settings>
 
 You will also need a working GPG setup with a valid default signing key, the information for which has been publicly shared.
 
-Now run the following:
+Release this line with Java 17. Check the Java version that `mvn -v` reports, then run:
 
     mvn release:prepare
     mvn release:perform
 
-This should run all tests, build the release, tag the repository, deploy the release, and deploy and close the staging repository.
+`release:prepare` runs the tests, then commits and tags the release in your local repository. It does not push anything.
+`release:perform` builds that tag from your local repository and uploads it to the portal.
+
+On the portal's [deployments page](https://central.sonatype.com/publishing/deployments), check that the upload passed
+validation, then publish it.
+
+Finally, push the release commits and tag:
+
+    git push origin <branch> mongojack-<version>
 
 To deploy the latest version of the website:
 

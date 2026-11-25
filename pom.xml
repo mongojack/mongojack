@@ -105,6 +105,10 @@
           <useReleaseProfile>false</useReleaseProfile>
           <releaseProfiles>release</releaseProfiles>
           <goals>deploy</goals>
+          <!-- A release pushes nothing. Push after publishing, so that fixes are not public before they can be downloaded. -->
+          <pushChanges>false</pushChanges>
+          <!-- Needed because the release tag is only in the local repository. -->
+          <localCheckout>true</localCheckout>
         </configuration>
       </plugin>
       <plugin>
