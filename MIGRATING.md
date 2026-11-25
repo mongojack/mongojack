@@ -1,4 +1,58 @@
 # Migration Guide
+## From 4.11.1 to 4.11.2
+
+### IDs are matched as values
+
+`findOneById`, `removeById`, `replaceOneById`, `updateById`, `createIdQuery` and `createIdInQuery` no longer treat an ID
+as query syntax. Query syntax here means a document, or map, with a top-level key starting with `$`, or a regular
+expression.
+
+| Call | With such an ID |
+|---|---|
+| By-ID methods, and `createIdQuery` with one ID | Matches nothing |
+| `createIdInQuery`, and `createIdQuery` with several IDs | Throws `IllegalArgumentException` |
+| `DbReferenceManager.fetch` with one reference | Finds nothing |
+| `DbReferenceManager.fetch` with a collection of references | Throws `IllegalArgumentException` |
+
+If you used these methods to run a condition against `_id`, build the filter yourself instead, for example with
+`Filters.regex("_id", pattern)` or `Filters.gt("_id", value)`.
+
+The queries returned by `createIdQuery` also look different, for example `{_id: {$eq: value}}`. Check any code that
+inspects them. An upsert that uses a query matching nothing inserts a new document.
+
+`createIdQuery` with several IDs now works. Before, it always threw `UnsupportedOperationException`.
+
+### Newer dependencies
+
+| Dependency | 4.11.1 | 4.11.2 |
+|---|---|---|
+| MongoDB Java driver | 4.11.1 | 4.11.5 |
+| Jackson | 2.15.2 | 2.18.12 |
+
+In OSGi, the bundle now requires Jackson 2.18 or later.
+
+**Driver 4.11.5 still has known vulnerabilities.** It is the newest 4.x driver, and the fixes are only in 5.x drivers.
+Move to MongoJack 5.1.1 or later if you can.
+
+### A property that Jackson no longer reads
+
+**Check your model classes for this pattern before upgrading.** A property is affected when its setter is marked
+`@JsonIgnore` and its getter gives it another name:
+
+```java
+@JsonProperty("other_name")
+public String getValue() { return value; }
+
+@JsonIgnore
+public void setValue(String value) { this.value = value; }
+```
+
+The property is still written, but it is no longer read: it is `null` after loading a document. **Saving that object
+removes the stored value.** Jackson now honors the `@JsonIgnore`.
+
+To keep reading the property, either remove `@JsonIgnore` from the setter, or replace it with
+`@JsonProperty("other_name")`.
+
 ## From 2.x to 3.x
 
 This guide is under construction and incomplete.  Feel free to give us some pull requests to help out.

@@ -16,10 +16,13 @@
  */
 package org.mongojack;
 
+import org.bson.BsonRegularExpression;
+import org.bson.Document;
 import org.junit.Before;
 import org.junit.Test;
 
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import static org.hamcrest.collection.IsCollectionWithSize.*;
@@ -284,6 +287,31 @@ public class TestDBRefHandling extends MongoDBTestBase {
         public String _id;
         @ObjectId
         public List<DBRef<ObjectIdReferenced, byte[]>> list;
+    }
+
+    @Test
+    public void storedReferenceWithARegularExpressionIdIsNotFollowed() {
+        getCollection(Referenced.class, "referenced").insert(new Referenced("hello", 10));
+        JacksonMongoCollection<Owner> owners = getCollection(Owner.class);
+        getUnderlyingCollection(owners).insertOne(new Document("_id", new org.bson.types.ObjectId())
+            .append("ref", new Document("$ref", "referenced").append("$id", new BsonRegularExpression(".*"))));
+
+        DBRef<Referenced, String> stored = owners.find().first().ref;
+
+        assertThat(manager.fetch(stored), nullValue());
+        assertThrows(IllegalArgumentException.class, () -> manager.fetch(Collections.singletonList(stored)));
+    }
+
+    @Test
+    public void referenceWithAnOperatorIdIsNotFollowed() {
+        getCollection(Referenced.class, "referenced").insert(new Referenced("hello", 10));
+        Object operator = Collections.singletonMap("$gt", "");
+        DBRef<Referenced, Object> hostile = new DBRef<>(operator, Referenced.class, "referenced", null);
+        DBRef<Referenced, Object> valid = new DBRef<>("hello", Referenced.class, "referenced", null);
+
+        assertThat(manager.fetch(hostile), nullValue());
+        assertThat(manager.fetch(valid).i, equalTo(10));
+        assertThrows(IllegalArgumentException.class, () -> manager.fetch(Arrays.asList(valid, hostile)));
     }
 
 }
