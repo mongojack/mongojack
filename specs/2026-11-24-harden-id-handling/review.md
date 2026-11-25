@@ -1,6 +1,6 @@
 # Review walkthrough: match IDs literally and bound the reference cache
 
-> **Do not publish before 6.1.0 is released.**
+> **Do not publish before 6.1.0, 4.11.2 and 5.1.1 are all ready to release.**
 
 ## Executive summary
 
@@ -73,6 +73,15 @@ to the value inside `$eq`, and that serializer throws on a value such as `{"$gt"
 
 - [MIGRATING.md](../../MIGRATING.md#L2-L30) has a new section for 6.0.x to 6.1.0 describing each change in behavior.
 
+### 6. A release no longer pushes
+
+By default, Maven's release step pushes to GitHub before anything can be downloaded, which would reveal these fixes.
+
+- [pom.xml](../../pom.xml#L108-L111): `pushChanges` is off, so `release:prepare` only commits and tags locally.
+  `localCheckout` is on, so `release:perform` builds that local tag.
+- [RELEASE.md](../../RELEASE.md): describes publishing in the Central Publisher Portal, then pushing by hand. It
+  replaces instructions for a publishing service that has shut down.
+
 ## Verification
 
 `mvn -B -ntp clean verify -Prelease -Dgpg.skip -Dmaven.javadoc.failOnError=true` passed on Java 17, 21 and 25, each with
@@ -89,6 +98,7 @@ to the value inside `$eq`, and that serializer throws on a value such as `{"$gt"
 | 7. Cache limit | Tested at 1,000 and beyond |
 | 8. Registered collections are kept | Tested |
 | 9. Documentation | Javadoc builds with errors enabled. **The wording needs your review** |
+| 10. Releases push nothing | Both settings are parameters of release plugin 3.3.1. **No release has been run with them** |
 
 The new tests for the fixes failed before each fix. Some cache tests already passed, because they protect behavior that
 existed.
@@ -106,12 +116,13 @@ Not tested: sharded clusters, MongoDB versions other than 7.0, and concurrent us
 - **`UUID` without a client representation.** The error now appears when the query is built, not when it runs.
 - **Cache limit under concurrency.** It can be exceeded by a few entries.
 - **`Decimal128` IDs.** `save` already failed for them before this change, so they are neither tested nor changed.
+- **First release with the new settings.** It is untried. Remember to push afterwards.
 
 ## Not included
 
 - Filters that applications build themselves, such as `Filters.eq("name", value)`.
 - `save`. In a check against MongoDB 7.0, the server rejected hostile values and no data changed.
-- 5.x and earlier.
+- 5.x and earlier. A separate spec covers 4.11.2 and 5.1.1.
 - A changelog entry, which maintainers write.
 
 ## Before merging

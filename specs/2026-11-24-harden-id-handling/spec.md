@@ -4,8 +4,8 @@ Status: Implemented
 
 Release: 6.1.0
 
-> **Do not publish before 6.1.0 is released.** This describes unfixed vulnerabilities. Keep the branch local until the
-> release is ready.
+> **Do not publish before 6.1.0, 4.11.2 and 5.1.1 are all ready to release.** This describes unfixed vulnerabilities.
+> Keep the branch local until then.
 
 ## Summary
 
@@ -66,7 +66,7 @@ Non-goals:
 - Filters, updates and pipelines that the application builds itself, such as `Filters.eq("name", value)`.
 - Changing `save`.
 - A configurable cache limit, or eviction.
-- Fixes for 5.x or earlier.
+- Fixes for 5.x or earlier. A separate spec covers 4.11.2 and 5.1.1.
 - Dependency changes.
 
 ## Requirements
@@ -95,7 +95,13 @@ Non-goals:
 ### Documentation
 
 9. Javadoc for the by-ID methods, `createIdQuery` and `createIdInQuery` describes the ID rules. `MIGRATING.md` describes
-   each behavior change below.
+   each behavior change to the library below.
+
+### Releasing
+
+10. `mvn release:prepare` pushes nothing, and `mvn release:perform` builds the release from the local repository.
+    `RELEASE.md` describes publishing and then pushing. Added and approved on 2026-11-25, so that a release does not
+    reveal the fixes before they can be downloaded.
 
 ## Compatibility
 
@@ -105,6 +111,7 @@ Non-goals:
 | Form of the returned ID query | Code that inspects the `Bson` from `createIdQuery` | It may render differently |
 | References without `$db` | Applications that registered a collection in the default database | The registered collection, with its mapper and view, is now used |
 | Cache limit | Applications using more than 1,000 distinct referenced collections | Later ones are rebuilt on each use |
+| Releases push nothing | Maintainers | Commits and tags are pushed by hand, after publishing |
 
 - **Public API:** no additions or removals.
 - **Stored data:** unchanged.
@@ -129,25 +136,30 @@ Affected versions, checked during and after implementation:
 |---|---|
 | 4.11.1, 5.1.0, 6.0.0 | Reproduced with the released jars: `$gt`, `$regex` and `Pattern` IDs each read and deleted a document |
 | 6.0.1 | Reproduced on identical library source |
-| Every other release tag from 3.0.0 | Source places the ID directly in the query |
+| Other releases from 4.5.1 | Source places the ID directly in the query |
+| 3.0.3 | Reproduced on identical library source, built with driver 3.11.0 and Jackson 2.9.10.1. `BsonDocument` and `BsonRegularExpression` IDs reached data. Maps, documents and `Pattern` objects were rejected |
+| Other releases from 3.0.0 to 4.5.0 | Source rejects maps, documents and `Pattern` objects, and passes BSON values. From 4.2.1, collections of BSON types such as `Document` skip that check. Not tested |
 | 2.8.1, 2.10.1 | Reproduced with the released jars in `JacksonMongoCollection`, and in `JacksonDBCollection` when the ID is declared `Object`. One `removeById` call deleted every matching document. A `String` ID in `JacksonDBCollection` was not affected |
 | Other releases from 2.0.0 to 2.10.0 | `JacksonDBCollection` builds the same query, and the ID handler files are identical in 2.0.0, 2.8.0 and 2.10.1. Not tested |
 
-The advisory range is `>= 2.0.0, < 6.1.0`. The 2.0.0 release candidates and the earlier `mongo-jackson-mapper` project
-are outside it. 5.x and earlier stay unpatched.
+The advisory covers three ranges: `>= 2.0.0, < 4.11.2`, `>= 5.0.0, < 5.1.1` and `>= 6.0.0, < 6.1.0`, patched in
+4.11.2, 5.1.1 and 6.1.0. The 2.0.0 release candidates and the earlier `mongo-jackson-mapper` project are outside it.
+2.x and 3.x get no patch release of their own.
 
-Workaround for users who cannot upgrade: declare IDs received from outside as a specific type, such as `String`, and
-reject structured values.
+Workaround for users who cannot upgrade: declare IDs received from outside as a specific type, such as `String`, reject
+structured values, and do not turn untrusted input into a BSON value used as an ID.
 
 ## Disclosure and release
 
 1. Work stays on a local branch. The maintainer is the only reviewer.
 2. Create a draft GitHub security advisory and request a CVE.
 3. Check the affected version range before publishing the advisory.
-4. Release 6.1.0. Push as late as possible, and publish to Maven Central immediately.
-5. Once 6.1.0 is available, publish the advisory. This spec, the plan and the walkthrough become public with the code.
+4. Release 6.1.0 together with 4.11.2 and 5.1.1. Publish all three to Maven Central, then push.
+5. Once all three are available, publish the advisory. This spec, the plan and the walkthrough become public with the
+   code.
 
 ## Open questions
 
 None. Decided on 2026-11-24: a hostile single ID matches nothing; the cache limit is fixed at 1,000 with no eviction;
-the release is 6.1.0; 5.x is not patched; work stays local.
+the release is 6.1.0; 5.x is not patched; work stays local. Changed on 2026-11-25: 4.x and 5.x are patched too, in
+4.11.2 and 5.1.1.

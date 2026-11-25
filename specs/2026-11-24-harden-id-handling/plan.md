@@ -64,8 +64,10 @@ The limit is a private constant. Tests use the number from the spec.
 | `src/test/java/org/mongojack/TestIdQueryHandling.java` (new) | Requirements 1 to 4 |
 | `src/test/java/org/mongojack/TestDBRefHandling.java` | Requirements 5 to 8 |
 | `MIGRATING.md` | New section for 6.0.x to 6.1.0 |
+| `pom.xml` | Requirement 10, added 2026-11-25: `pushChanges` off and `localCheckout` on for the release plugin |
+| `RELEASE.md` | Requirement 10: Central Publisher Portal instructions, replacing the outdated ones, with publishing before pushing |
 
-No public API, dependency or build changes. The changelog is left to the maintainer.
+No public API or dependency changes. The only build change is to releasing. The changelog is left to the maintainer.
 
 ## Test plan
 
@@ -86,6 +88,7 @@ class with an `Object` ID, and `Document`, so that each path through `createIdQu
 | 7 | After 1,000 distinct collections, each is returned again as the same object. The next is a new object on every call, and fetching through it works |
 | 8 | Registered collections are returned when the cache is full, including ones registered afterwards, and registering does not use up the limit. Registering replaces a collection created earlier |
 | 9 | The CI command fails on Javadoc errors. The maintainer reviews the Javadoc and `MIGRATING.md` |
+| 10 | Both parameters exist in release plugin 3.3.1, and the settings are in `pom.xml`. No release is run |
 
 ## Tasks
 
@@ -98,6 +101,7 @@ class with an `Object` ID, and `Document`, so that each path through `createIdQu
 - [x] Check which older releases are affected, for the advisory
 - [x] Set the spec's status to `Implemented`
 - [x] Write `review.md`
+- [x] Turn off pushing during releases, update `RELEASE.md`, and rerun the CI command
 
 Pushing and opening a pull request wait for the maintainer, who follows the spec's disclosure and release steps.
 
