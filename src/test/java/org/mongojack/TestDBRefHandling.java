@@ -17,13 +17,19 @@
 package org.mongojack;
 
 import com.mongodb.client.model.Updates;
+import org.bson.BsonRegularExpression;
+import org.bson.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 
 public class TestDBRefHandling extends MongoDBTestBase {
@@ -279,6 +285,97 @@ public class TestDBRefHandling extends MongoDBTestBase {
         public String _id;
         @ObjectId
         public List<DBRef<ObjectIdReferenced, byte[]>> list;
+    }
+
+    @Test
+    public void storedReferenceWithARegularExpressionIdIsNotFollowed() {
+        getCollection(Referenced.class, "referenced").insert(new Referenced("hello", 10));
+        JacksonMongoCollection<Owner> owners = getCollection(Owner.class);
+        getUnderlyingCollection(owners).insertOne(new Document("_id", new org.bson.types.ObjectId())
+            .append("ref", new Document("$ref", "referenced").append("$id", new BsonRegularExpression(".*"))));
+
+        DBRef<Referenced, String> stored = owners.find().first().ref;
+
+        assertThat(manager.fetch(stored)).isNull();
+        assertThatThrownBy(() -> manager.fetch(List.of(stored))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    public void referenceWithAnOperatorIdIsNotFollowed() {
+        getCollection(Referenced.class, "referenced").insert(new Referenced("hello", 10));
+        Object operator = Map.of("$gt", "");
+        DBRef<Referenced, Object> hostile = new DBRef<>(operator, Referenced.class, "referenced", null);
+        DBRef<Referenced, Object> valid = new DBRef<>("hello", Referenced.class, "referenced", null);
+
+        assertThat(manager.fetch(hostile)).isNull();
+        assertThat(manager.fetch(valid).i).isEqualTo(10);
+        assertThatThrownBy(() -> manager.fetch(List.of(valid, hostile))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    private static final int CACHE_LIMIT = 1_000;
+
+    @Test
+    public void registeredCollectionIsUsedWithOrWithoutADatabaseName() {
+        JacksonMongoCollection<Referenced> registered = getCollection(Referenced.class, "referenced");
+        registered.insert(new Referenced("hello", 10));
+        manager.registerCollection(registered);
+
+        assertThat(manager.getReferenceCollection(db.getName(), "referenced", Referenced.class)).isSameAs(registered);
+        assertThat(manager.getReferenceCollection(null, "referenced", Referenced.class)).isSameAs(registered);
+        assertThat(manager.fetch(new DBRef<>("hello", Referenced.class, "referenced", null)).i).isEqualTo(10);
+    }
+
+    @Test
+    public void createdCollectionsAreCachedOnlyUpToTheLimit() {
+        List<JacksonMongoCollection<Referenced>> cached = fillCache();
+
+        for (int i = 0; i < CACHE_LIMIT; i++) {
+            assertThat(manager.getReferenceCollection(db.getName(), "cached" + i, Referenced.class)).isSameAs(cached.get(i));
+        }
+
+        getCollection(Referenced.class, "overflow").insert(new Referenced("hello", 10));
+        JacksonMongoCollection<Referenced> first = manager.getReferenceCollection(db.getName(), "overflow", Referenced.class);
+        JacksonMongoCollection<Referenced> second = manager.getReferenceCollection(db.getName(), "overflow", Referenced.class);
+        assertThat(second).isNotSameAs(first);
+        assertThat(manager.fetch(new DBRef<>("hello", Referenced.class, "overflow", null)).i).isEqualTo(10);
+    }
+
+    @Test
+    public void registeredCollectionsAreKeptWhenTheCacheIsFull() {
+        JacksonMongoCollection<Referenced> registeredBefore = getCollection(Referenced.class, "before");
+        manager.registerCollection(registeredBefore);
+        fillCache();
+        JacksonMongoCollection<Referenced> registeredAfter = getCollection(Referenced.class, "after");
+        manager.registerCollection(registeredAfter);
+
+        assertThat(manager.getReferenceCollection(db.getName(), "before", Referenced.class)).isSameAs(registeredBefore);
+        assertThat(manager.getReferenceCollection(db.getName(), "after", Referenced.class)).isSameAs(registeredAfter);
+    }
+
+    @Test
+    public void registeredCollectionsDoNotUseUpTheCacheLimit() {
+        manager.registerCollection(getCollection(Referenced.class, "registered"));
+        List<JacksonMongoCollection<Referenced>> cached = fillCache();
+
+        assertThat(manager.getReferenceCollection(db.getName(), "cached" + (CACHE_LIMIT - 1), Referenced.class))
+            .isSameAs(cached.get(CACHE_LIMIT - 1));
+    }
+
+    @Test
+    public void registeringReplacesACollectionCreatedEarlier() {
+        JacksonMongoCollection<Referenced> created = manager.getReferenceCollection(db.getName(), "referenced", Referenced.class);
+        JacksonMongoCollection<Referenced> registered = getCollection(Referenced.class, "referenced");
+        manager.registerCollection(registered);
+
+        assertThat(manager.getReferenceCollection(db.getName(), "referenced", Referenced.class))
+            .isSameAs(registered)
+            .isNotSameAs(created);
+    }
+
+    private List<JacksonMongoCollection<Referenced>> fillCache() {
+        return IntStream.range(0, CACHE_LIMIT)
+            .mapToObj(i -> manager.getReferenceCollection(db.getName(), "cached" + i, Referenced.class))
+            .collect(Collectors.toList());
     }
 
 }

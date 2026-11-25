@@ -1,4 +1,33 @@
 # Migration Guide
+## From 6.0.x to 6.1.0
+
+### IDs are matched as values
+
+`findOneById`, `removeById`, `replaceOneById`, `updateById`, `createIdQuery` and `createIdInQuery` no longer treat an ID
+as query syntax. Query syntax here means a document, or map, with a top-level key starting with `$`, or a regular
+expression.
+
+| Call | With such an ID |
+|---|---|
+| By-ID methods, and `createIdQuery` with one ID | Matches nothing |
+| `createIdInQuery`, and `createIdQuery` with several IDs | Throws `IllegalArgumentException` |
+| `DbReferenceManager.fetch` with one reference | Finds nothing |
+| `DbReferenceManager.fetch` with a collection of references | Throws `IllegalArgumentException` |
+
+If you used these methods to run a condition against `_id`, build the filter yourself instead, for example with
+`Filters.regex("_id", pattern)` or `Filters.gt("_id", value)`.
+
+The queries returned by `createIdQuery` also look different, for example `{_id: {$eq: value}}`. Check any code that
+inspects them. An upsert that uses a query matching nothing inserts a new document.
+
+### References
+
+A `DBRef` without a database name now uses a collection registered for the default database. Before, the registration was
+ignored and a separate collection was created.
+
+`DbReferenceManager` keeps at most 1,000 collections that it created itself. After that, other collections are created
+each time they are needed. Registered collections are always kept.
+
 ## From 2.x to 3.x
 
 This guide is under construction and incomplete.  Feel free to give us some pull requests to help out.
