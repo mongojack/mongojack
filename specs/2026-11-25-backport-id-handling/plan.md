@@ -12,8 +12,9 @@ maintainer's instruction: releases push nothing (requirement 15).
 - **Two worktrees.** A worktree is a second checked-out folder of the same repository. Use `.worktrees/4.x` and
   `.worktrees/5.x`, excluded in `.git/info/exclude`. The current folder, with its uncommitted 6.1.0 spec changes, is
   left alone.
-- **Branches.** Use the local `4.x` branch. Create `5.x` at `22eceea0` without an upstream, so a plain `git push` cannot
-  send it.
+- **Branches.** Work on `4.x`, and on a new `5.x` at `22eceea0`. After the commits were made, the maintainer asked for
+  them on separate branches: they are now on `backport-id-handling-4.x` and `backport-id-handling-5.x`, which have no
+  upstream. `4.x` is back at `origin/4.x`, and `5.x` is at `22eceea0`.
 - **Commits per branch**, so each can be reviewed alone: build and publishing; dependencies; fix, tests and upgrade
   notes; spec, plan and walkthrough.
 - **Choose Java explicitly.** On this machine, running `mvn` after changing folders can pick a shim that silently uses
@@ -123,11 +124,13 @@ generated IDs. One thing reads differently:
 All three lines are set so that a release pushes nothing, which would otherwise reveal the fix before it can be
 downloaded. For each line:
 
-1. Confirm `mvn -v` shows the right Java: 11 for 4.x and 5.x, 17 for 6.x.
-2. `mvn release:prepare`
-3. `mvn release:perform`. This uploads to the Central Portal, where it waits.
-4. When all three uploads are validated, publish them together in the portal.
-5. Push the branches and tags, then publish the advisory.
+1. Merge the work into the release branch, and check that branch out: `backport-id-handling-4.x` into `4.x`,
+   `backport-id-handling-5.x` into `5.x`, and `harden-id-handling` into `master`.
+2. Confirm `mvn -v` shows the right Java: 11 for 4.x and 5.x, 17 for 6.x.
+3. `mvn release:prepare`
+4. `mvn release:perform`. This uploads to the Central Portal, where it waits.
+5. When all three uploads are validated, publish them together in the portal.
+6. Push `4.x`, `5.x`, `master` and the tags, then publish the advisory.
 
 These steps have not been tried. The 4.x and 5.x worktrees are linked folders, which `release:perform` has not been
 tried from.
@@ -142,4 +145,5 @@ documented in `MIGRATING.md`.
 - **Publishing is untested** until the first real upload. Signing is skipped in verification.
 - **Java 8 is checked by compiling only.** No Java 8 runtime is installed.
 - **JDK 25 may not build these lines**, because JaCoCo 0.8.11 predates it. Not tried. Releases use JDK 11.
-- **Accidental push.** The local `4.x` branch has an upstream. Do not run `git push` in that folder.
+- **Accidental push.** Once the work is merged into `4.x` or `master`, which have upstreams, a plain `git push` on
+  that branch would publish the fix.

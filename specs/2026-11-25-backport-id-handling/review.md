@@ -110,5 +110,7 @@ apart from generated IDs. One shape reads differently, described below.
 
 ## Before releasing
 
+- The commits are on `backport-id-handling-4.x`. Compare them with `4.x`.
 - Fetch from `origin` and confirm `4.x` has not moved. This work is based on a fetch from 2026-11-24.
+- Merge `backport-id-handling-4.x` into `4.x`, and release from `4.x`.
 - Follow the [release steps](plan.md#release-steps-for-the-maintainer) with JDK 11.
