@@ -123,16 +123,18 @@ set up in a local measurement, so rebuilding beyond the limit should be minor be
 
 The changes add no new input paths. Applications remain responsible for filters they build from untrusted values.
 
-Affected versions, checked during implementation:
+Affected versions, checked during and after implementation:
 
 | Releases | Evidence |
 |---|---|
 | 4.11.1, 5.1.0, 6.0.0 | Reproduced with the released jars: `$gt`, `$regex` and `Pattern` IDs each read and deleted a document |
 | 6.0.1 | Reproduced on identical library source |
 | Every other release tag from 3.0.0 | Source places the ID directly in the query |
-| 2.0.0 to 2.10.1 | `JacksonDBCollection` also places the ID directly in the query, after the collection's ID handler. Whether an attack works depends on that handler. Not tested |
+| 2.8.1, 2.10.1 | Reproduced with the released jars in `JacksonMongoCollection`, and in `JacksonDBCollection` when the ID is declared `Object`. One `removeById` call deleted every matching document. A `String` ID in `JacksonDBCollection` was not affected |
+| Other releases from 2.0.0 to 2.10.0 | `JacksonDBCollection` builds the same query, and the ID handler files are identical in 2.0.0, 2.8.0 and 2.10.1. Not tested |
 
-5.x and earlier stay unpatched.
+The advisory range is `>= 2.0.0, < 6.1.0`. The 2.0.0 release candidates and the earlier `mongo-jackson-mapper` project
+are outside it. 5.x and earlier stay unpatched.
 
 Workaround for users who cannot upgrade: declare IDs received from outside as a specific type, such as `String`, and
 reject structured values.
