@@ -163,12 +163,16 @@ results. Publishing has not been tried.
 
 ## Disclosure and release
 
-1. Work stays on local branches:
-   - **4.x:** from `origin/4.x`.
-   - **5.x:** the `5.x` branch, fast-forwarded from `bffde7c0` to `22eceea0`, with the new work on top. `22eceea0`
-     follows tag `mongojack-5.1.0`, differs from it only in `pom.xml`, and is already versioned 5.1.1-SNAPSHOT.
+1. Work stays on local branches, which the maintainer merges before releasing:
 
-   Both come from a fetch on 2026-11-24 and need checking before release. The maintainer is the only reviewer.
+   | Work branch | Starts at | Merges into |
+   |---|---|---|
+   | `backport-id-handling-4.x` | `origin/4.x` (`e33b84a2`) | `4.x` |
+   | `backport-id-handling-5.x` | `22eceea0` | `5.x`, fast-forwarded locally from `bffde7c0` to `22eceea0` |
+
+   `22eceea0` follows tag `mongojack-5.1.0`, differs from it only in `pom.xml`, and is already versioned 5.1.1-SNAPSHOT.
+   Both starting points come from a fetch on 2026-11-24 and need checking before release. The maintainer is the only
+   reviewer.
 2. Release 6.1.0, 4.11.2 and 5.1.1 together. Publishing any one fix reveals the problem, so push only after all three
    are published. Releases for both old lines are built with JDK 11, as 4.11.1 and 5.1.0 were.
 3. The advisory lists three ranges:
@@ -185,4 +189,5 @@ results. Publishing has not been tried.
 
 None. Decided on 2026-11-25: 4.x uses driver 4.11.5 and says it is still affected; both lines move to Jackson 2.18.12
 (first decided as 2.18.11); the versions are 4.11.2 and 5.1.1; the reference cache is left out; the 5.x work uses the
-`5.x` branch.
+`5.x` branch. Changed after implementation: the commits for both lines are on separate work branches, to be merged into
+`4.x` and `5.x`.

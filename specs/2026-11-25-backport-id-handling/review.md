@@ -101,6 +101,8 @@ apart from generated IDs. One shape reads differently, described below.
 
 ## Before releasing
 
-- Fetch from `origin` and confirm nothing has been added to the 5.x line. This work starts at `22eceea0`, from a fetch on
-  2026-11-24. The branch moves forward from `origin/5.x` without a forced push.
+- The commits are on `backport-id-handling-5.x`. Compare them with `5.x`, which is at `22eceea0`.
+- Fetch from `origin` and confirm nothing has been added to the 5.x line since the fetch on 2026-11-24.
+- Merge `backport-id-handling-5.x` into `5.x`, and release from `5.x`. Pushing it moves `origin/5.x` forward without a
+  forced push.
 - Follow the [release steps](plan.md#release-steps-for-the-maintainer) with JDK 11.
