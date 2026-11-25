@@ -121,6 +121,10 @@
           <useReleaseProfile>false</useReleaseProfile>
           <releaseProfiles>release</releaseProfiles>
           <goals>deploy</goals>
+          <!-- A release pushes nothing. Push after publishing, so that fixes are not public before they can be downloaded. -->
+          <pushChanges>false</pushChanges>
+          <!-- Needed because the release tag is only in the local repository. -->
+          <localCheckout>true</localCheckout>
         </configuration>
       </plugin>
       <plugin>
@@ -553,7 +557,7 @@
           <plugin>
             <groupId>org.jacoco</groupId>
             <artifactId>jacoco-maven-plugin</artifactId>
-            <version>0.8.2</version>
+            <version>0.8.11</version>
             <executions>
               <execution>
                 <goals>
@@ -612,7 +616,7 @@
       <plugin>
         <groupId>org.jacoco</groupId>
         <artifactId>jacoco-maven-plugin</artifactId>
-        <version>0.8.5</version>
+        <version>0.8.11</version>
       </plugin>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
