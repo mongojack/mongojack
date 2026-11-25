@@ -31,6 +31,7 @@ import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.*;
 import com.mongodb.client.result.DeleteResult;
 import com.mongodb.client.result.UpdateResult;
+import org.bson.BsonArray;
 import org.bson.BsonDocument;
 import org.bson.BsonValue;
 import org.bson.Document;
@@ -197,7 +198,7 @@ public class JacksonMongoCollection<TResult> extends MongoCollectionDecorator<TR
     }
 
     /**
-     * Find an object by the given id
+     * Find an object by the given id. The id is matched as described in {@link #createIdQuery(Object, Object...)}.
      *
      * @param id The id
      * @return The object
@@ -210,32 +211,65 @@ public class JacksonMongoCollection<TResult> extends MongoCollectionDecorator<TR
     /**
      * Creates a document query object for the _id field using the object as the _id. This object is expected to already
      * be in the correct format... Document, Long, String, etc...
+     * <p>
+     * An id is only ever a value, never query syntax. A document with a top-level key starting with {@code $}, such as
+     * {@code {"$gt": ""}}, and a regular expression are query syntax. Given one such id, the returned query matches
+     * nothing. Given several ids, any such id causes an exception.
+     * <p>
+     * Note that an upsert using a query that matches nothing inserts a new document.
      *
      * @param id  An id to search for
      * @param ids Other ids to search for
      * @return A Bson query for the id or ids
+     * @throws IllegalArgumentException If several ids are given and one is a regular expression or contains query operators
      */
     public Bson createIdQuery(Object id, Object... ids) {
         if (ids.length == 0) {
             if (id instanceof BsonValue) {
-                return Filters.eq("_id", id);
+                return matchIdLiterally(id);
             }
             return getOptionalValueClassCodec()
                 .map(
                     valueClassCodec -> {
                         final Optional<BeanPropertyDefinition> idElementSerializationDescription = valueClassCodec.getIdElementSerializationDescription(getValueClass());
-                        return Filters.eq("_id", valueClassCodec.constructIdValue(id, idElementSerializationDescription));
+                        return matchIdLiterally(valueClassCodec.constructIdValue(id, idElementSerializationDescription));
                     }
                 )
-                .orElseGet(() -> Filters.eq("_id", id));
+                .orElseGet(() -> matchIdLiterally(id));
         }
-        List<Object> allIds = Arrays.asList(ids);
+        List<Object> allIds = new ArrayList<>(Arrays.asList(ids));
         allIds.add(id);
         return createIdInQuery(allIds);
     }
 
+    /*
+     * {_id: value} lets a value such as {"$gt": ""} or a regular expression act as a condition. $eq states that the
+     * value is data. Query syntax is also answered with a query that matches nothing, because filter serialization
+     * applies the ID's own serializer to values under $eq, and that can fail for such values.
+     */
+    private Bson matchIdLiterally(Object value) {
+        final BsonValue converted = Filters.eq("_id", value).toBsonDocument(Document.class, jacksonCodecRegistry).get("_id");
+        if (isQuerySyntax(converted)) {
+            return Filters.in("_id", Collections.emptyList());
+        }
+        return new Document("_id", new Document("$eq", value));
+    }
+
+    private static boolean isQuerySyntax(BsonValue value) {
+        return value.isRegularExpression()
+            || value.isDocument() && value.asDocument().keySet().stream().anyMatch(key -> key.startsWith("$"));
+    }
+
+    /**
+     * Creates a query matching any of the given ids.
+     *
+     * @param allIds The ids to search for
+     * @return A Bson query for the ids
+     * @throws IllegalArgumentException If an id, once converted to BSON, is a regular expression or a document with a
+     *                                  top-level key starting with {@code $}
+     */
     public Bson createIdInQuery(final List<?> allIds) {
-        return getOptionalValueClassCodec()
+        final Bson query = getOptionalValueClassCodec()
             .map(
                 valueClassCodec -> {
                     final Optional<BeanPropertyDefinition> idElementSerializationDescription = valueClassCodec.getIdElementSerializationDescription(getValueClass());
@@ -253,6 +287,16 @@ public class JacksonMongoCollection<TResult> extends MongoCollectionDecorator<TR
                 }
             )
             .orElseGet(() -> Filters.in("_id", allIds));
+        requireLiteralIds(query);
+        return query;
+    }
+
+    // $in cannot state equality for each element, so values that would be read as query syntax are refused.
+    private void requireLiteralIds(Bson inQuery) {
+        final BsonArray ids = inQuery.toBsonDocument(Document.class, jacksonCodecRegistry).getDocument("_id").getArray("$in");
+        if (ids.stream().anyMatch(JacksonMongoCollection::isQuerySyntax)) {
+            throw new IllegalArgumentException("An ID must not be a regular expression or contain query operators");
+        }
     }
 
     /**
@@ -350,7 +394,8 @@ public class JacksonMongoCollection<TResult> extends MongoCollectionDecorator<TR
     }
 
     /**
-     * Removes object from the database collection with the default WriteConcern
+     * Removes object from the database collection with the default WriteConcern. The id is matched as described in
+     * {@link #createIdQuery(Object, Object...)}.
      *
      * @param _id the id of the document to remove
      * @return The delete result
@@ -363,7 +408,8 @@ public class JacksonMongoCollection<TResult> extends MongoCollectionDecorator<TR
     }
 
     /**
-     * Performs an update operation, replacing the entire document, for the document with this _id.
+     * Performs an update operation, replacing the entire document, for the document with this _id. The id is matched as
+     * described in {@link #createIdQuery(Object, Object...)}.
      *
      * @param _id    the _id of the object to replace
      * @param object object with which to replace it
@@ -561,7 +607,8 @@ public class JacksonMongoCollection<TResult> extends MongoCollectionDecorator<TR
     }
 
     /**
-     * Performs an update operation.
+     * Performs an update operation on the document with this id. The id is matched as described in
+     * {@link #createIdQuery(Object, Object...)}.
      *
      * @param _id    The id of the document to update
      * @param update update with which to update

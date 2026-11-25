@@ -17,13 +17,17 @@
 package org.mongojack;
 
 import com.mongodb.client.model.Updates;
+import org.bson.BsonRegularExpression;
+import org.bson.Document;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 
 public class TestDBRefHandling extends MongoDBTestBase {
@@ -279,6 +283,31 @@ public class TestDBRefHandling extends MongoDBTestBase {
         public String _id;
         @ObjectId
         public List<DBRef<ObjectIdReferenced, byte[]>> list;
+    }
+
+    @Test
+    public void storedReferenceWithARegularExpressionIdIsNotFollowed() {
+        getCollection(Referenced.class, "referenced").insert(new Referenced("hello", 10));
+        JacksonMongoCollection<Owner> owners = getCollection(Owner.class);
+        getUnderlyingCollection(owners).insertOne(new Document("_id", new org.bson.types.ObjectId())
+            .append("ref", new Document("$ref", "referenced").append("$id", new BsonRegularExpression(".*"))));
+
+        DBRef<Referenced, String> stored = owners.find().first().ref;
+
+        assertThat(manager.fetch(stored)).isNull();
+        assertThatThrownBy(() -> manager.fetch(List.of(stored))).isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    public void referenceWithAnOperatorIdIsNotFollowed() {
+        getCollection(Referenced.class, "referenced").insert(new Referenced("hello", 10));
+        Object operator = Map.of("$gt", "");
+        DBRef<Referenced, Object> hostile = new DBRef<>(operator, Referenced.class, "referenced", null);
+        DBRef<Referenced, Object> valid = new DBRef<>("hello", Referenced.class, "referenced", null);
+
+        assertThat(manager.fetch(hostile)).isNull();
+        assertThat(manager.fetch(valid).i).isEqualTo(10);
+        assertThatThrownBy(() -> manager.fetch(List.of(valid, hostile))).isInstanceOf(IllegalArgumentException.class);
     }
 
 }
