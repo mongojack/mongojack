@@ -5,7 +5,7 @@ Since MongoDB uses BSON, a binary form of JSON, to store its documents, a JSON m
 Jackson's parsing/generating interface fits serialising to MongoDBs documents like a glove.  Its plugins, custom creators, serialisers, views, pluggable annotators and so on give this mapping library
 a massive head start, making it powerful, performant, and robust.
 
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/org.mongojack/mongojack/badge.svg)](https://maven-badges.herokuapp.com/maven-central/org.mongojack/mongojack)
+[![Maven Central](https://img.shields.io/maven-central/v/org.mongojack/mongojack)](https://central.sonatype.com/artifact/org.mongojack/mongojack)
 
 Snapshots, when appropriate, are available in Sonatype's snapshot repositories.
 
