@@ -35,7 +35,8 @@ Rejected:
 
 | File | Change |
 |---|---|
-| `pom.xml` | Driver 4.11.5. `jackson-bom` 2.18.12. Testcontainers 1.21.4. JaCoCo 0.8.11 in both places. Replace `nexus-staging-maven-plugin` with `central-publishing-maven-plugin` 0.8.0 (server `central`). `maven-release-plugin` 3.1.1, with `pushChanges` off and `localCheckout` on. Remove the OSSRH snapshot repository |
+| `pom.xml` | Driver 4.11.5. `jackson-bom` 2.18.12. Testcontainers 1.21.4. JaCoCo 0.8.11 in both places. Replace `nexus-staging-maven-plugin` with `central-publishing-maven-plugin` 0.8.0 (server `central`). `maven-release-plugin` 3.1.1, with `pushChanges` off and `localCheckout` on. Remove the OSSRH snapshot repository. Compiler `release` 8 |
+| `mise.toml` (new) | Java 11 |
 | `RELEASE.md` | Central Publisher Portal instructions, including the [release steps](#release-steps-for-the-maintainer) below |
 | `MIGRATING.md` | Section for 4.11.1 to 4.11.2: ID rules, newer driver and Jackson, the Jackson reading change, and that driver 4.11.5 has known vulnerabilities, so move to 5.1.1 or later |
 | `JacksonMongoCollection.java` | ID fix and Javadoc |
@@ -46,7 +47,8 @@ Rejected:
 
 | File | Change |
 |---|---|
-| `pom.xml` | Driver 5.15.0. `jackson-bom` 2.18.12. JaCoCo 0.8.11 in both places. `pushChanges` off and `localCheckout` on |
+| `pom.xml` | Driver 5.15.0. `jackson-bom` 2.18.12. JaCoCo 0.8.11 in both places. `pushChanges` off and `localCheckout` on. Compiler `release` 11 |
+| `mise.toml` (new) | Java 11 |
 | `RELEASE.md` | Replace the outdated OSSRH instructions, as on 4.x |
 | `MIGRATING.md` | Section for 5.1.0 to 5.1.1: ID rules, newer driver and Jackson, and the Jackson reading change |
 | `JacksonMongoCollection.java` | ID fix and Javadoc |
@@ -78,10 +80,11 @@ These are not on this machine. Approving the plan approves downloading them from
 | 9. Driver 4.11.5 | Dependency tree |
 | 10. Central publishing | No `ossrh`, `nexus` or `oss.sonatype` text remains. The effective publishing settings match 5.x. The release build produces the jar, sources, Javadoc and POM. Nothing is uploaded |
 | 11. Current Docker | The tests run here, on Docker 29.9.3 |
-| 12. Java 8 | Compile with `-Dmaven.compiler.release=8`. Class version 52 in our jar and in the classes of the dependencies this change updates, ignoring `module-info` and multi-release folders. `bson-record-codec` is built for Java 17, as in 4.11.1, and is only used for records |
+| 12. Java 8 | The compiler's `release` setting is 8. Class version 52 in our jar and in the classes of the dependencies this change updates, ignoring `module-info` and multi-release folders. `bson-record-codec` is built for Java 17, as in 4.11.1, and is only used for records |
 | 13. Driver 5.15.0 | Dependency tree |
 | 14. Java 11 minimum | Class version 55 in our jar |
 | 15. Nothing pushed | The release plugin's parameters exist in version 3.1.1, and the settings are in each `pom.xml`. No release is run |
+| 16. Java version | Build on the Java version `mise.toml` selects, and on 25. The class versions match both times |
 
 The new tests are run before the fix and must fail.
 
@@ -105,6 +108,7 @@ build. Any difference is reported before going further.
 - [x] Write `MIGRATING.md` and `RELEASE.md` changes
 - [x] Verify every requirement on JDK 11 and 17
 - [x] Write a `review.md` for each branch, and set the spec to `Implemented`
+- [x] Add `mise.toml` and set the compiler's `release` on both, and rebuild
 
 Commits are made only when the maintainer asks. Nothing is pushed or deployed.
 

@@ -41,8 +41,8 @@ The same file has matching Javadoc changes on the by-ID methods.
 ### 3. Build and releasing
 
 - [pom.xml](../../pom.xml#L124-L127): a release now pushes nothing, and builds from the local repository.
-- [pom.xml](../../pom.xml#L560): JaCoCo (test coverage) 0.8.11, because the old version crashed the tests on Java 17. The
-  [report setting](../../pom.xml#L619) matches.
+- [pom.xml](../../pom.xml#L559): JaCoCo (test coverage) 0.8.11, because the old version crashed the tests on Java 17. The
+  [report setting](../../pom.xml#L618) matches.
 - [RELEASE.md](../../RELEASE.md): replaces instructions for a service that has shut down. Publish first, then push by hand.
 
 ### 4. Upgrade notes
@@ -56,6 +56,12 @@ The same file has matching Javadoc changes on the by-ID methods.
   collection, and checks ordinary ID types with every by-ID operation and `save`.
 - [TestDBRefHandling.java](../../src/test/java/org/mongojack/TestDBRefHandling.java#L288-L311): hostile IDs in
   references.
+
+### 6. The Java version is fixed
+
+- [mise.toml](../../mise.toml) is new. It makes `mise`, a tool version manager, use Java 11 in this folder.
+- [pom.xml](../../pom.xml#L145): the compiler's `release` setting replaces `source` and `target`. A newer JDK still
+  produces Java 11 classes, and also refuses APIs added after Java 11.
 
 ## Verification
 
@@ -74,6 +80,7 @@ Before the change there were 271 tests.
 | 8. Tests and release build | Passed, as above |
 | 14. Java 11 minimum | Our classes are Java 11 |
 | 15. Nothing pushed | Both settings exist in release plugin 3.1.1. **No release was run** |
+| 16. Java version | `mise` selects 11.0.26. Builds on 11, 17 and 25 all give Java 11 classes (version 55) |
 
 Requirements 9 to 12 apply to 4.x. In the new tests, 26 failed before the fix. The one hostile value that did not,
 a document whose later key starts with `$`, is already read as plain data by MongoDB in a single-ID query.
@@ -83,6 +90,8 @@ apart from generated IDs. One shape reads differently, described below.
 
 ## Where to look closely
 
+- **Building on a JDK newer than 11** works, but tests then run on that JDK, not on 11. On 25 the coverage tool logs
+  errors for JDK classes it cannot read. Tests still pass.
 - **A property can be lost.** A renamed property whose setter has `@JsonIgnore` is now read as null, and saving the object
   removes the stored value. This comes from Jackson, and was accepted. Both ways of keeping the value were tested.
 - **Other Jackson differences** are possible in model shapes that were not compared.

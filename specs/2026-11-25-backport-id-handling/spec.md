@@ -92,6 +92,11 @@ Non-goals:
 15. `mvn release:prepare` pushes nothing, and `mvn release:perform` builds the release from the local repository.
     `RELEASE.md` describes publishing and then pushing.
 
+### Java version, both lines
+
+16. `mise.toml` selects Java 11. The compiler's `release` setting is 8 on 4.x and 11 on 5.x, so a build on a newer JDK
+    produces classes for that version and uses no newer APIs. Requested by the maintainer on 2026-12-29.
+
 ## Compatibility
 
 | Change | Who notices | Effect |
