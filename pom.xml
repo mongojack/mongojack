@@ -136,8 +136,7 @@
         <version>3.8.0</version>
         <configuration>
           <encoding>UTF-8</encoding>
-          <source>1.8</source>
-          <target>1.8</target>
+          <release>8</release>
           <compilerArgument>-Xlint:deprecation</compilerArgument>
           <showDeprecation>true</showDeprecation>
         </configuration>

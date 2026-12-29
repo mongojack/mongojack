@@ -19,7 +19,7 @@ setup in the file `~/.m2/settings.xml` like:
 
 You will also need a working GPG setup with a valid default signing key, the information for which has been publicly shared.
 
-Release this line with Java 11. Check the Java version that `mvn -v` reports, then run:
+Release this line with Java 11, which `mise.toml` selects. Check the Java version that `mvn -v` reports, then run:
 
     mvn release:prepare
     mvn release:perform

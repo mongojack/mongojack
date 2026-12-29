@@ -45,8 +45,8 @@ The same file has matching Javadoc changes on the by-ID methods.
   configured as on 5.x. The release plugin moves to 3.1.1. A release now pushes nothing, and builds from the local
   repository. The old snapshot repository setting is removed.
 - [pom.xml](../../pom.xml#L70): Testcontainers 1.21.4, so that tests can connect to current Docker versions.
-- [pom.xml](../../pom.xml#L550): JaCoCo (test coverage) 0.8.11, because the old version crashed the tests on Java 17. The
-  [report setting](../../pom.xml#L609) matches.
+- [pom.xml](../../pom.xml#L549): JaCoCo (test coverage) 0.8.11, because the old version crashed the tests on Java 17. The
+  [report setting](../../pom.xml#L608) matches.
 - [RELEASE.md](../../RELEASE.md): the new release steps. Publish first, then push by hand.
 
 ### 4. Upgrade notes
@@ -61,6 +61,12 @@ The same file has matching Javadoc changes on the by-ID methods.
   collection, and checks ordinary ID types with every by-ID operation and `save`.
 - [TestDBRefHandling.java](../../src/test/java/org/mongojack/TestDBRefHandling.java#L292-L315): hostile IDs in
   references.
+
+### 6. The Java version is fixed
+
+- [mise.toml](../../mise.toml) is new. It makes `mise`, a tool version manager, use Java 11 in this folder.
+- [pom.xml](../../pom.xml#L139): the compiler's `release` setting replaces `source` and `target`. A newer JDK still
+  produces Java 8 classes, and also refuses APIs added after Java 8.
 
 ## Verification
 
@@ -81,6 +87,7 @@ Before the change there were 276 tests.
 | 11. Current Docker | Tests ran |
 | 12. Java 8 | Compiles against the Java 8 API. Our classes, Jackson and the driver, apart from `bson-record-codec` (see below), are Java 8 or older. **Not run on a Java 8 runtime** |
 | 15. Nothing pushed | Both settings exist in release plugin 3.1.1. **No release was run** |
+| 16. Java version | `mise` selects 11.0.26. Builds on 11, 17 and 25 all give Java 8 classes (version 52) |
 
 Requirements 13 and 14 apply to 5.x. In the new tests, 26 failed before the fix. The one hostile value that did not,
 a document whose later key starts with `$`, is already read as plain data by MongoDB in a single-ID query.
@@ -90,6 +97,8 @@ apart from generated IDs. One shape reads differently, described below.
 
 ## Where to look closely
 
+- **Building on a JDK newer than 11** works, but tests then run on that JDK, not on 11. On 25 the compiler warns that
+  Java 8 is obsolete, and the coverage tool logs errors for JDK classes it cannot read. Tests still pass.
 - **A property can be lost.** A renamed property whose setter has `@JsonIgnore` is now read as null, and saving the object
   removes the stored value. This comes from Jackson, and was accepted. Both ways of keeping the value were tested.
 - **Other Jackson differences** are possible in model shapes that were not compared.
