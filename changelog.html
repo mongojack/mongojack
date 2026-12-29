@@ -30,7 +30,7 @@
           <ul class="breadcrumb">
         <li id="publishDate">Last Published: 2026-12-29<span class="divider">|</span>
 </li>
-          <li id="projectVersion">Version: 6.1.1-SNAPSHOT</li>
+          <li id="projectVersion">Version: 6.1.1</li>
         <li class="pull-right"><span class="divider">|</span>
 <a href="http://maven.apache.org/">Maven 3</a></li>
         <li class="pull-right"><a href="http://www.apache.org/">Apache</a></li>
@@ -61,11 +61,56 @@
         </header>
         <main id="bodyColumn" class="span10">
 <section><a id="Changelog"></a>
-<h1>Changelog</h1><section><a id="a6.0.0"></a>
+<h1>Changelog</h1><section><a id="a6.1.1"></a>
+<h2>6.1.1</h2>
+<p><em>Not yet released</em></p>
+<ul>
+
+<li><a href="https://github.com/mongojack/mongojack/pull/262" class="externalLink">PR #262</a>: Update to 5.17.0 mongo driver, which includes the fix for <a href="https://www.cve.org/CVERecord?id=CVE-2026-141347" class="externalLink">CVE-2026-141347</a>. In OSGi, the bundle now requires driver 5.17 or later.</li>
+</ul></section><section><a id="a6.1.0"></a>
+<h2>6.1.0</h2>
+<p><em>Released 2026.12.29</em></p>
+<ul>
+
+<li>Security: by-ID operations match IDs only as values, never as query operators or regular expressions. See <a href="https://github.com/mongojack/mongojack/security/advisories/GHSA-gg5v-vh9x-6w4h" class="externalLink">GHSA-gg5v-vh9x-6w4h</a>.</li>
+<li>Fix <code>createIdQuery</code> with several IDs, which always threw <code>UnsupportedOperationException</code></li>
+<li>A <code>DBRef</code> without a database name now uses a collection registered for the default database</li>
+<li><code>DbReferenceManager</code> keeps at most 1,000 collections that it created itself</li>
+<li>These change behavior. See the <a href="https://github.com/mongojack/mongojack/blob/master/MIGRATING.md" class="externalLink">migration guide</a> before upgrading.</li>
+</ul></section><section><a id="a6.0.1"></a>
+<h2>6.0.1</h2>
+<p><em>Released 2026.11.24</em></p>
+<ul>
+
+<li><a href="https://github.com/mongojack/mongojack/pull/259" class="externalLink">PR #259</a>: Update to 5.15.0 mongo driver and Jackson 3.3.0</li>
+<li><a href="https://github.com/mongojack/mongojack/pull/254" class="externalLink">PR #254</a>: Update other dependencies, and fix the published Javadoc, which was empty</li>
+</ul></section><section><a id="a6.0.0"></a>
 <h2>6.0.0</h2>
+<p><em>Released 2026.05.03</em></p>
 <ul>
 
 <li><a href="https://github.com/mongojack/mongojack/issues/252" class="externalLink">Issue 252</a>, <a href="https://github.com/mongojack/mongojack/pull/253" class="externalLink">PR 253</a>: Updatest to Jackson 3.x. This is a breaking change.</li>
+</ul></section><section><a id="a5.1.2"></a>
+<h2>5.1.2</h2>
+<p><em>Not yet released</em></p>
+<ul>
+
+<li>Update to 5.17.0 mongo driver, which includes the fix for <a href="https://www.cve.org/CVERecord?id=CVE-2026-141347" class="externalLink">CVE-2026-141347</a>. In OSGi, the bundle now requires driver 5.17 or later.</li>
+</ul></section><section><a id="a5.1.1"></a>
+<h2>5.1.1</h2>
+<p><em>Released 2026.12.29</em></p>
+<ul>
+
+<li>Security: by-ID operations match IDs only as values, never as query operators or regular expressions. See <a href="https://github.com/mongojack/mongojack/security/advisories/GHSA-gg5v-vh9x-6w4h" class="externalLink">GHSA-gg5v-vh9x-6w4h</a>.</li>
+<li>Fix <code>createIdQuery</code> with several IDs, which always threw <code>UnsupportedOperationException</code></li>
+<li>Update to 5.15.0 mongo driver</li>
+<li>Update to Jackson 2.18.12, which no longer reads a renamed property whose setter is marked <code>@JsonIgnore</code>. <strong>Saving such an object can remove the stored value</strong>: see the <a href="https://github.com/mongojack/mongojack/blob/5.x/MIGRATING.md" class="externalLink">migration guide</a> before upgrading.</li>
+</ul></section><section><a id="a5.1.0"></a>
+<h2>5.1.0</h2>
+<p><em>Released 2026.01.30</em></p>
+<ul>
+
+<li>Update to 5.6.2 mongo driver</li>
 </ul></section><section><a id="a5.0.3"></a>
 <h2>5.0.3</h2>
 <p><em>Released 2025.07.07</em></p>
@@ -92,6 +137,15 @@
 <li>Upgrade to 5.x mongo driver</li>
 <li>Remove deprecated constructs</li>
 <li><a href="https://github.com/mongojack/mongojack/issues/245" class="externalLink">Issue #245</a></li>
+</ul></section><section><a id="a4.11.2"></a>
+<h2>4.11.2</h2>
+<p><em>Released 2026.12.29</em></p>
+<ul>
+
+<li>Security: by-ID operations match IDs only as values, never as query operators or regular expressions. See <a href="https://github.com/mongojack/mongojack/security/advisories/GHSA-gg5v-vh9x-6w4h" class="externalLink">GHSA-gg5v-vh9x-6w4h</a>.</li>
+<li>Fix <code>createIdQuery</code> with several IDs, which always threw <code>UnsupportedOperationException</code></li>
+<li>Update to 4.11.5 mongo driver. It still has known vulnerabilities that are fixed only in 5.x drivers, so prefer MongoJack 5.1.1 or later.</li>
+<li>Update to Jackson 2.18.12, which no longer reads a renamed property whose setter is marked <code>@JsonIgnore</code>. <strong>Saving such an object can remove the stored value</strong>: see the <a href="https://github.com/mongojack/mongojack/blob/4.x/MIGRATING.md" class="externalLink">migration guide</a> before upgrading.</li>
 </ul></section><section><a id="a4.11.1"></a>
 <h2>4.11.1</h2>
 <p><em>Released 2024.04.09</em></p>
