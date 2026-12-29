@@ -82,6 +82,12 @@ By default, Maven's release step pushes to GitHub before anything can be downloa
 - [RELEASE.md](../../RELEASE.md): describes publishing in the Central Publisher Portal, then pushing by hand. It
   replaces instructions for a publishing service that has shut down.
 
+### 7. The Java version is fixed
+
+- [mise.toml](../../mise.toml) is new. It makes `mise`, a tool version manager, use Java 17 in this folder.
+- [pom.xml](../../pom.xml#L129): the compiler's `release` setting replaces `source` and `target`. A newer JDK still
+  produces Java 17 classes, and now also refuses APIs added after Java 17.
+
 ## Verification
 
 `mvn -B -ntp clean verify -Prelease -Dgpg.skip -Dmaven.javadoc.failOnError=true` passed on Java 17, 21 and 25, each with
@@ -98,7 +104,8 @@ By default, Maven's release step pushes to GitHub before anything can be downloa
 | 7. Cache limit | Tested at 1,000 and beyond |
 | 8. Registered collections are kept | Tested |
 | 9. Documentation | Javadoc builds with errors enabled. **The wording needs your review** |
-| 10. Releases push nothing | Both settings are parameters of release plugin 3.3.1. **No release has been run with them** |
+| 10. Releases push nothing | Both settings are parameters of release plugin 3.3.1 |
+| 11. Java version | `mise` selects 17.0.21. Builds on 17 and 25 both give Java 17 classes (version 61) |
 
 The new tests for the fixes failed before each fix. Some cache tests already passed, because they protect behavior that
 existed.

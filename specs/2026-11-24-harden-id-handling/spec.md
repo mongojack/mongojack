@@ -103,6 +103,11 @@ Non-goals:
     `RELEASE.md` describes publishing and then pushing. Added and approved on 2026-11-25, so that a release does not
     reveal the fixes before they can be downloaded.
 
+### Java version
+
+11. `mise.toml` selects Java 17. The compiler's `release` setting is 17, so a build on a newer JDK produces classes that
+    run on Java 17 and use no newer APIs. Requested by the maintainer on 2026-12-29.
+
 ## Compatibility
 
 | Change | Who notices | Effect |

@@ -66,8 +66,10 @@ The limit is a private constant. Tests use the number from the spec.
 | `MIGRATING.md` | New section for 6.0.x to 6.1.0 |
 | `pom.xml` | Requirement 10, added 2026-11-25: `pushChanges` off and `localCheckout` on for the release plugin |
 | `RELEASE.md` | Requirement 10: Central Publisher Portal instructions, replacing the outdated ones, with publishing before pushing |
+| `pom.xml` | Requirement 11, added 2026-12-29: the compiler's `release` setting replaces `source` and `target` |
+| `mise.toml` (new) | Requirement 11: selects Java 17 |
 
-No public API or dependency changes. The only build change is to releasing. The changelog is left to the maintainer.
+No public API or dependency changes. The build changes are to releasing and to the Java version. The changelog is left to the maintainer.
 
 ## Test plan
 
@@ -89,6 +91,7 @@ class with an `Object` ID, and `Document`, so that each path through `createIdQu
 | 8 | Registered collections are returned when the cache is full, including ones registered afterwards, and registering does not use up the limit. Registering replaces a collection created earlier |
 | 9 | The CI command fails on Javadoc errors. The maintainer reviews the Javadoc and `MIGRATING.md` |
 | 10 | Both parameters exist in release plugin 3.3.1, and the settings are in `pom.xml`. No release is run |
+| 11 | Build on the Java version `mise.toml` selects, and on 25. Class version 61 in the jar both times |
 
 ## Tasks
 
@@ -102,6 +105,7 @@ class with an `Object` ID, and `Document`, so that each path through `createIdQu
 - [x] Set the spec's status to `Implemented`
 - [x] Write `review.md`
 - [x] Turn off pushing during releases, update `RELEASE.md`, and rerun the CI command
+- [x] Add `mise.toml`, set the compiler's `release`, and rerun the CI command
 
 Pushing and opening a pull request wait for the maintainer, who follows the spec's disclosure and release steps.
 

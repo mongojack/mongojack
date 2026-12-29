@@ -126,8 +126,7 @@
         <version>3.16.0</version>
         <configuration>
           <encoding>UTF-8</encoding>
-          <source>17</source>
-          <target>17</target>
+          <release>17</release>
           <compilerArgument>-Xlint:deprecation</compilerArgument>
           <showDeprecation>true</showDeprecation>
         </configuration>
