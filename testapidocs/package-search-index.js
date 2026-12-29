@@ -1,1 +1,1 @@
-packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html","k":"18"},{"l":"org.mongojack"},{"l":"org.mongojack.mock"},{"l":"org.mongojack.testing"}];updateSearchResults();
+packageSearchIndex = [{"l":"All Packages","u":"allpackages-index.html"},{"l":"org.mongojack"},{"l":"org.mongojack.mock"},{"l":"org.mongojack.testing"}];updateSearchResults();
