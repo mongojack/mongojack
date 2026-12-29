@@ -19,6 +19,10 @@ setup in the file `~/.m2/settings.xml` like:
 
 You will also need a working GPG setup with a valid default signing key, the information for which has been publicly shared.
 
+Before releasing, check that the [changelog](src/site/markdown/changelog.md) covers every change that users will notice.
+Replace `_Not yet released_` under the version with the release date, such as `_Released 2026.12.29_`, and commit it. The
+website is built from the release tag, so the date must be set before `release:prepare`.
+
 Release this line with Java 17, which `mise.toml` selects. Check the Java version that `mvn -v` reports, then run:
 
     mvn release:prepare

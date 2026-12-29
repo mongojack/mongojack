@@ -85,7 +85,9 @@ tags or the website. Releases are described in [RELEASE.md](RELEASE.md).
 - Document public classes and methods with Javadoc. Javadoc errors fail CI.
 - New files need a license header and an `@author` tag, as described in [CONTRIBUTING.md](CONTRIBUTING.md). Ask for the
   author's name rather than inventing one.
-- Do not edit the changelog. Maintainers update it.
+- Add an entry to the [changelog](src/site/markdown/changelog.md) for every change that users of the library will notice,
+  including runtime dependency updates. Put it under the next version, and add that section, marked `_Not yet released_`,
+  if it is missing. Build, test and documentation changes do not need an entry.
 
 ## Testing practices
 
