@@ -3,7 +3,7 @@
 
   <groupId>org.mongojack</groupId>
   <artifactId>mongojack</artifactId>
-  <version>6.1.0-SNAPSHOT</version>
+  <version>6.1.0</version>
   <packaging>bundle</packaging>
 
   <name>MongoJack</name>
@@ -566,7 +566,7 @@
     <url>https://github.com/mongojack/mongojack</url>
     <connection>scm:git://github.com/mongojack/mongojack.git</connection>
     <developerConnection>scm:git:git@github.com:mongojack/mongojack.git</developerConnection>
-    <tag>HEAD</tag>
+    <tag>mongojack-6.1.0</tag>
   </scm>
 
   <distributionManagement>
