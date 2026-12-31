@@ -11,7 +11,7 @@ _Not yet released_
 6.1.1
 -----
 
-_Not yet released_
+_Released 2026.12.29_
 
 * [PR #262](https://github.com/mongojack/mongojack/pull/262): Update to 5.17.0 mongo driver, which includes the fix for [CVE-2026-141347](https://www.cve.org/CVERecord?id=CVE-2026-141347). In OSGi, the bundle now requires driver 5.17 or later.
 
