@@ -1,6 +1,13 @@
 Changelog
 =========
 
+6.1.2
+-----
+
+_Not yet released_
+
+* [PR #265](https://github.com/mongojack/mongojack/pull/265): Update to Jackson 3.3.1
+
 6.1.1
 -----
 
